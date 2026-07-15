@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# AWS credentials and local configuration
+.aws/
+credentials
+*.pem
+*.ppk
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.secrets.*
+
+# PowerShell artifacts
+*.clixml
+*.log
+Transcripts/
+
+# Terraform/OpenTofu artifacts (if introduced later)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.lock.hcl
+
+# Generated reports and temporary files
+*.html
+tmp/
+temp/
