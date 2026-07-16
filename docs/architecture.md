@@ -9,7 +9,7 @@ its services remain on the Windows instances.
 
 ## Network layout
 
-| Resource | Planned configuration |
+| Resource | Configuration |
 | --- | --- |
 | AWS Region | Canada Central (`ca-central-1`) |
 | VPC CIDR | `10.20.0.0/16` |
@@ -51,18 +51,23 @@ their services. `FILE01` must query `DC01` for DNS so it can locate the domain
 controller, join the domain, authenticate domain users, and apply Group Policy.
 Using the default VPC resolver on `FILE01` would prevent reliable AD discovery.
 
-## Planned security-group boundaries
+## Security-group boundaries
 
-The lab will use separate rules for administrative and internal traffic:
+Both Windows servers will use `hassanlab-windows-sg`, with separate rules for
+administrative and internal traffic:
 
-- Allow inbound RDP to each server only from one administrator public IP (`/32`).
-- Allow required domain traffic from the member-server security group to the
-  domain-controller security group.
+- Inbound RDP is allowed only from one administrator public IP (`/32`).
+- A self-referencing rule allows communication only between instances that use
+  this same security group. This supports DNS, Kerberos, LDAP, SMB, RPC, and
+  other domain traffic without exposing those services to the internet.
 - Do not expose DNS, SMB, LDAP, Kerberos, or RPC directly to the internet.
-- Permit outbound access only as needed for Windows activation, updates, and
+- The default outbound rule is retained for Windows activation, updates, and
   package retrieval during the lab.
 
-The exact rules and verification evidence will be documented during Phase 2.
+The shared internal rule is a deliberate lab simplification. A production design
+would normally use separate security groups and narrower service-level rules.
+The implementation and verification record is in
+[Phase 2: AWS Network](phase-2-network.md).
 
 ## Production improvements
 

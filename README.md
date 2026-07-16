@@ -4,8 +4,8 @@ An AWS-hosted Windows Server lab demonstrating Active Directory Domain Services,
 DNS, Group Policy, PowerShell automation, file permissions, and practical IT
 troubleshooting.
 
-> **Project status:** Phase 1 — repository foundation complete. AWS resources have
-> not been deployed yet.
+> **Project status:** Phase 2 complete — the AWS network and access controls have
+> been deployed and verified. EC2 instances have not been launched yet.
 
 ## Project objective
 
@@ -24,7 +24,7 @@ The finished lab will demonstrate how to:
 - Apply Group Policy and group-based file permissions.
 - Diagnose and document realistic support incidents.
 
-## Planned architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -42,27 +42,31 @@ flowchart LR
     File -->|"DNS + domain services"| DC
 ```
 
-See [Architecture](docs/architecture.md) for the network design, server roles,
-and security boundaries.
+See [Architecture](docs/architecture.md) for the complete design and
+[Phase 2: AWS Network](docs/phase-2-network.md) for the implementation and
+verification record.
 
-## Planned environment
+## Environment
 
-| Component | Name | Address or value | Purpose |
-| --- | --- | --- | --- |
-| AWS Region | Canada Central | `ca-central-1` | Hosts all lab resources |
-| VPC | `hassanlab-vpc` | `10.20.0.0/16` | Isolated lab network |
-| Subnet | `hassanlab-public-subnet` | `10.20.1.0/24` | Initial EC2 subnet |
-| Domain controller | `DC01` | `10.20.1.10` | AD DS and DNS |
-| File server | `FILE01` | `10.20.1.20` | Domain member and SMB shares |
-| AD DNS domain | — | `corp.hassanlab.test` | Private lab namespace |
+| Component         | Name                        | Address or value        | Status   | Purpose                                     |
+| ----------------- | --------------------------- | ----------------------- | -------- | ------------------------------------------- |
+| AWS Region        | Canada Central              | `ca-central-1`        | In use   | Hosts all lab resources                     |
+| VPC               | `hassanlab-vpc`           | `10.20.0.0/16`        | Deployed | Isolated lab network                        |
+| Subnet            | `hassanlab-public-subnet` | `10.20.1.0/24`        | Deployed | Initial EC2 subnet                          |
+| Internet gateway  | `hassanlab-igw`           | —                      | Attached | Connects the VPC to the internet            |
+| Route table       | `hassanlab-public-rt`     | `0.0.0.0/0` via IGW   | Active   | Routes subnet internet traffic              |
+| Security group    | `hassanlab-windows-sg`    | RDP from one`/32`     | Active   | Controls administrative and internal access |
+| Domain controller | `DC01`                    | `10.20.1.10`          | Planned  | AD DS and DNS                               |
+| File server       | `FILE01`                  | `10.20.1.20`          | Planned  | Domain member and SMB shares                |
+| AD DNS domain     | —                          | `corp.hassanlab.test` | Planned  | Private lab namespace                       |
 
-The names and addresses above are a design plan. They will be marked as deployed
-only after each resource is created and verified.
+The Status column distinguishes deployed, verified resources from components
+that remain part of the design plan.
 
 ## Build roadmap
 
-- [x] Phase 1: Initialize the repository and document the design.
-- [ ] Phase 2: Create the VPC, subnet, routing, and security groups.
+- [X] Phase 1: Initialize the repository and document the design.
+- [X] Phase 2: Create the VPC, subnet, routing, and security groups.
 - [ ] Phase 3: Launch `DC01` and `FILE01` on EC2.
 - [ ] Phase 4: Install AD DS and DNS and create the domain.
 - [ ] Phase 5: Join `FILE01` to the domain.
@@ -79,7 +83,8 @@ only after each resource is created and verified.
   it will never be open to the entire internet (`0.0.0.0/0`).
 - AWS account IDs, access keys, passwords, private keys, and decrypted Windows
   administrator passwords will not be committed.
-- Internal rules will allow only the traffic the two servers need.
+- Internal traffic is limited to instances that share the lab security group;
+  internet-facing services other than restricted RDP are not exposed.
 - Resources will be stopped or removed when they are not being used. EC2, EBS,
   and public IPv4 addresses can incur charges even in a small lab.
 - Test users and company data will be entirely synthetic.
@@ -89,13 +94,12 @@ only after each resource is created and verified.
 Each completed phase will include:
 
 1. A short explanation of the concept and the implementation decision.
-2. Sanitized screenshots that do not expose credentials or account details.
+2. Sanitized screenshots or command verification that does not expose
+   credentials, account details, or public IP addresses.
 3. Commands or scripts used to configure and verify the result.
 4. A brief note about any problem encountered and how it was resolved.
 
 ## Inspiration
 
-This project was inspired by John Boehler's Active Directory Home Lab and is
-being independently rebuilt using two Windows Server instances hosted on AWS
-EC2. All architecture, names, scripts, screenshots, and troubleshooting cases in
-this repository are original to this implementation.
+This project was built using two Windows Server instances hosted on AWS
+EC2 with an aim to learn.
