@@ -27,29 +27,57 @@ reached through a VPN, AWS Systems Manager, or a hardened administrative host.
 
 ### DC01
 
-`DC01` will host:
+`DC01` currently hosts:
 
 - Active Directory Domain Services
 - The `corp.hassanlab.test` forest and domain
 - AD-integrated DNS
-- Organizational Units, security groups, users, and Group Policy Objects
+- The `HassanLab` OU hierarchy
+- Four departmental Global Security groups
+- Twenty synthetic departmental users
+
+Group Policy Objects will be added in the next phase.
 
 ### FILE01
 
-`FILE01` will:
+`FILE01` currently:
 
-- Use `10.20.1.10` as its DNS server
-- Join `corp.hassanlab.test`
-- Host departmental SMB shares
-- Enforce group-based share and NTFS permissions
-- Receive computer and user policy from the domain
+- Uses `10.20.1.10` as its DNS server
+- Is joined to `corp.hassanlab.test`
+- Hosts departmental SMB shares
+- Enforces group-based share and NTFS permissions
+- Provides IT, Finance, Support, Operations, and Public shares
+
+It will receive computer and user policy from the domain in the next phase.
 
 ## Name resolution and authentication flow
 
 Active Directory depends on DNS records that advertise domain controllers and
-their services. `FILE01` must query `DC01` for DNS so it can locate the domain
-controller, join the domain, authenticate domain users, and apply Group Policy.
-Using the default VPC resolver on `FILE01` would prevent reliable AD discovery.
+their services. `FILE01` queries `DC01` for DNS so it can locate the domain
+controller, authenticate domain users, and later apply Group Policy. `DC01` can
+forward public-name questions to the AWS-provided VPC resolver. `FILE01` must not
+bypass `DC01` for DNS because the AWS resolver does not hold this lab's private
+Active Directory service records.
+
+## Directory and access layout
+
+```text
+corp.hassanlab.test
+└── HassanLab
+    ├── Departments
+    │   ├── IT          -> GG_IT_Users
+    │   ├── Finance     -> GG_Finance_Users
+    │   ├── Support     -> GG_Support_Users
+    │   └── Operations  -> GG_Operations_Users
+    ├── Groups
+    └── Servers
+        └── FILE01
+```
+
+Department OUs provide organization and future Group Policy scope. Global
+Security groups grant access to SMB resources. `GG_IT_Users` has Full control
+across the five shares, department groups receive Modify on their own shares,
+and authenticated Domain Users receive Modify on Public.
 
 ## Security-group boundaries
 

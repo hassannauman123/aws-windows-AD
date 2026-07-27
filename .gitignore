@@ -16,6 +16,7 @@ credentials
 # PowerShell artifacts
 *.clixml
 *.log
+create-users-results.csv
 Transcripts/
 
 # Terraform/OpenTofu artifacts (if introduced later)

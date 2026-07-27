@@ -4,8 +4,9 @@ An AWS-hosted Windows Server lab demonstrating Active Directory Domain Services,
 DNS, Group Policy, PowerShell automation, file permissions, and practical IT
 troubleshooting.
 
-> **Project status:** Phase 2 complete — the AWS network and access controls have
-> been deployed and verified. EC2 instances have not been launched yet.
+> **Project status:** Phase 8 complete — the AWS network, Windows domain,
+> identity automation, and group-secured departmental file shares are deployed
+> and functionally verified.
 
 ## Project objective
 
@@ -33,7 +34,7 @@ flowchart LR
     subgraph AWS["AWS VPC — 10.20.0.0/16"]
         subgraph Subnet["Public subnet — 10.20.1.0/24"]
             DC["DC01<br/>10.20.1.10<br/>AD DS + DNS"]
-            File["FILE01<br/>10.20.1.20<br/>Domain member + File Server"]
+            File["FILE01<br/>10.20.1.20<br/>Domain member + SMB file server"]
         end
     end
 
@@ -42,23 +43,31 @@ flowchart LR
     File -->|"DNS + domain services"| DC
 ```
 
-See [Architecture](docs/architecture.md) for the complete design and
-[Phase 2: AWS Network](docs/phase-2-network.md) for the implementation and
-verification record.
+See [Architecture](docs/architecture.md) for the complete design. Build records
+cover the [AWS network](docs/phase-2-network.md),
+[EC2 deployment](docs/phase-3-ec2.md),
+[Active Directory deployment](docs/phase-4-active-directory.md),
+[domain join](docs/phase-5-domain-join.md),
+[directory structure](docs/phase-6-directory-structure.md),
+[user automation](docs/phase-7-user-automation.md), and
+[file shares](docs/phase-8-file-shares.md). The
+[Concepts Learned](docs/concepts-learned.md) page explains the main ideas in
+plain language. The reproducible roster and automation are in
+[scripts](scripts/README.md).
 
 ## Environment
 
-| Component         | Name                        | Address or value        | Status   | Purpose                                     |
-| ----------------- | --------------------------- | ----------------------- | -------- | ------------------------------------------- |
-| AWS Region        | Canada Central              | `ca-central-1`        | In use   | Hosts all lab resources                     |
-| VPC               | `hassanlab-vpc`           | `10.20.0.0/16`        | Deployed | Isolated lab network                        |
-| Subnet            | `hassanlab-public-subnet` | `10.20.1.0/24`        | Deployed | Initial EC2 subnet                          |
-| Internet gateway  | `hassanlab-igw`           | —                      | Attached | Connects the VPC to the internet            |
-| Route table       | `hassanlab-public-rt`     | `0.0.0.0/0` via IGW   | Active   | Routes subnet internet traffic              |
-| Security group    | `hassanlab-windows-sg`    | RDP from one`/32`     | Active   | Controls administrative and internal access |
-| Domain controller | `DC01`                    | `10.20.1.10`          | Planned  | AD DS and DNS                               |
-| File server       | `FILE01`                  | `10.20.1.20`          | Planned  | Domain member and SMB shares                |
-| AD DNS domain     | —                          | `corp.hassanlab.test` | Planned  | Private lab namespace                       |
+| Component | Name | Address or value | Status | Purpose |
+| --- | --- | --- | --- | --- |
+| AWS Region | Canada Central | `ca-central-1` | In use | Hosts all lab resources |
+| VPC | `hassanlab-vpc` | `10.20.0.0/16` | Deployed | Isolated lab network |
+| Subnet | `hassanlab-public-subnet` | `10.20.1.0/24` | Deployed | Initial EC2 subnet |
+| Internet gateway | `hassanlab-igw` | — | Attached | Connects the VPC to the internet |
+| Route table | `hassanlab-public-rt` | `0.0.0.0/0` via IGW | Active | Routes subnet internet traffic |
+| Security group | `hassanlab-windows-sg` | RDP from one `/32` | Active | Controls administrative and internal access |
+| Domain controller | `DC01` | `10.20.1.10` | Deployed | AD DS and DNS |
+| File server | `FILE01` | `10.20.1.20` | Active | Domain member and SMB file server |
+| AD DNS domain | — | `corp.hassanlab.test` | Active | Private lab namespace |
 
 The Status column distinguishes deployed, verified resources from components
 that remain part of the design plan.
@@ -67,27 +76,42 @@ that remain part of the design plan.
 
 - [X] Phase 1: Initialize the repository and document the design.
 - [X] Phase 2: Create the VPC, subnet, routing, and security groups.
-- [ ] Phase 3: Launch `DC01` and `FILE01` on EC2.
-- [ ] Phase 4: Install AD DS and DNS and create the domain.
-- [ ] Phase 5: Join `FILE01` to the domain.
-- [ ] Phase 6: Create departmental OUs, groups, and test users.
-- [ ] Phase 7: Automate bulk user creation with PowerShell and CSV input.
-- [ ] Phase 8: Configure departmental SMB shares and NTFS permissions.
+- [X] Phase 3: Launch `DC01` and `FILE01` on EC2.
+- [X] Phase 4: Install AD DS and DNS and create the domain.
+- [X] Phase 5: Join `FILE01` to the domain.
+- [X] Phase 6: Create departmental OUs, groups, and test users.
+- [X] Phase 7: Automate bulk user creation with PowerShell and CSV input.
+- [X] Phase 8: Configure departmental SMB shares and NTFS permissions.
 - [ ] Phase 9: Configure and verify Group Policy.
 - [ ] Phase 10: Simulate and resolve three support tickets.
 - [ ] Phase 11: Finalize screenshots, lessons learned, and interview notes.
 
 ## Security and cost guardrails
 
-- RDP (`TCP 3389`) will be restricted to the administrator's current public IP;
+- RDP (`TCP 3389`) is restricted to the administrator's current public IP;
   it will never be open to the entire internet (`0.0.0.0/0`).
 - AWS account IDs, access keys, passwords, private keys, and decrypted Windows
   administrator passwords will not be committed.
 - Internal traffic is limited to instances that share the lab security group;
   internet-facing services other than restricted RDP are not exposed.
+- File permissions are assigned to domain groups rather than individual users,
+  and cross-department access is absent by default.
 - Resources will be stopped or removed when they are not being used. EC2, EBS,
   and public IPv4 addresses can incur charges even in a small lab.
 - Test users and company data will be entirely synthetic.
+
+## Verified results
+
+| Check | Result |
+| --- | --- |
+| Windows servers | Two Windows Server 2022 instances passed AWS health checks |
+| Domain | `corp.hassanlab.test` active on `DC01` |
+| Member server | `FILE01` joined with a valid secure channel |
+| Directory structure | Four department OUs and four Global Security groups |
+| User roster | 20 synthetic users; five per department |
+| Automation | 18 Created / 2 Skipped, then 20 Skipped on rerun |
+| File services | Five SMB shares with group-based share and NTFS permissions |
+| Access testing | Finance isolation/Public access and IT access to all shares verified |
 
 ## Evidence and documentation standard
 
@@ -101,5 +125,7 @@ Each completed phase will include:
 
 ## Inspiration
 
-This project was built using two Windows Server instances hosted on AWS
-EC2 with an aim to learn.
+This project was inspired by John Boehler's Active Directory Home Lab and was
+independently rebuilt using two Windows Server instances hosted on AWS EC2. The
+architecture, names, scripts, verification, and troubleshooting in this
+repository are specific to this implementation.
