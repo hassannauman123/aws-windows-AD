@@ -103,3 +103,53 @@ Independent verification mattered: a faulty preview once displayed 20 existing
 users even though only two existed. Counting the actual directory objects
 exposed the problem, and the lookup logic was corrected before any changes were
 made.
+
+## Group Policy scope and targeting
+
+A GPO defines centrally managed settings, but its link determines which site,
+domain, or OU receives those settings.
+
+```text
+Departments OU -> user screen lock and mapped drives
+Servers OU     -> FILE01 login banner
+Domain root    -> password and account-lockout policy
+```
+
+OU scope and security-group targeting solve different problems. The
+`Departments` link places all departmental users in scope, while mapped-drive
+item-level targeting chooses the correct department drive based on group
+membership.
+
+Group Policy configuration should be checked at several layers:
+
+```text
+setting -> GPO link -> inheritance -> client refresh -> effective result
+```
+
+`Get-GPRegistryValue` and `Get-GPInheritance` verified configuration and scope.
+`gpupdate` and `gpresult` verified effective policy on `FILE01`. A real
+`jbrooks` session confirmed that an IT user received only the IT and Public
+mapped drives.
+
+## Structured troubleshooting
+
+The most useful troubleshooting pattern in this lab was to compare the intended
+state, the configured state, and an independent observation:
+
+```text
+expected design
+    -> inspect the relevant layer
+    -> identify the first mismatch
+    -> make the smallest correction
+    -> verify through a separate check
+```
+
+That pattern caught an incorrect EC2 foundation, a malformed security-group
+rule, and misleading PowerShell preview output before each problem could be
+carried further into the build.
+
+Support runbooks follow the same approach. A missing mapped drive is not only a
+"drive problem"; it can involve the user OU, group membership, GPO targeting,
+DNS, SMB connectivity, share permissions, or NTFS permissions. Checking the
+dependency chain in order is faster and safer than granting direct access or
+recreating resources without identifying the cause.

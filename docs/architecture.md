@@ -35,8 +35,7 @@ reached through a VPN, AWS Systems Manager, or a hardened administrative host.
 - The `HassanLab` OU hierarchy
 - Four departmental Global Security groups
 - Twenty synthetic departmental users
-
-Group Policy Objects will be added in the next phase.
+- Domain account policy and the custom Group Policy Objects
 
 ### FILE01
 
@@ -47,8 +46,8 @@ Group Policy Objects will be added in the next phase.
 - Hosts departmental SMB shares
 - Enforces group-based share and NTFS permissions
 - Provides IT, Finance, Support, Operations, and Public shares
-
-It will receive computer and user policy from the domain in the next phase.
+- Receives the member-server security baseline from the domain
+- Presents the verified authorized-use banner at sign-in
 
 ## Name resolution and authentication flow
 
@@ -74,14 +73,33 @@ corp.hassanlab.test
         └── FILE01
 ```
 
-Department OUs provide organization and future Group Policy scope. Global
+Department OUs provide organization and Group Policy scope. Global
 Security groups grant access to SMB resources. `GG_IT_Users` has Full control
 across the five shares, department groups receive Modify on their own shares,
 and authenticated Domain Users receive Modify on Public.
 
+## Group Policy scope
+
+```text
+corp.hassanlab.test
+├── Default Domain Policy
+│   └── Password and account-lockout policy
+└── OU=HassanLab
+    ├── OU=Departments
+    │   ├── User Security Baseline
+    │   └── Mapped Drives
+    └── OU=Servers
+        └── Server Security Baseline
+```
+
+The user GPOs are inherited by the four department child OUs. Drive-map
+preferences use department security groups for item-level targeting. The server
+baseline applies to `FILE01` because its computer object resides in the
+`Servers` OU, while `DC01` remains in the built-in Domain Controllers OU.
+
 ## Security-group boundaries
 
-Both Windows servers will use `hassanlab-windows-sg`, with separate rules for
+Both Windows servers use `hassanlab-windows-sg`, with separate rules for
 administrative and internal traffic:
 
 - Inbound RDP is allowed only from one administrator public IP (`/32`).

@@ -4,9 +4,10 @@ An AWS-hosted Windows Server lab demonstrating Active Directory Domain Services,
 DNS, Group Policy, PowerShell automation, file permissions, and practical IT
 troubleshooting.
 
-> **Project status:** Phase 8 complete — the AWS network, Windows domain,
-> identity automation, and group-secured departmental file shares are deployed
-> and functionally verified.
+> **Project status:** Phase 10 complete — the AWS network, Windows domain,
+> identity automation, file services, and Group Policy are deployed and
+> verified. Real build incidents and separate operational support runbooks are
+> documented without presenting hypothetical scenarios as performed tests.
 
 ## Project objective
 
@@ -50,24 +51,27 @@ cover the [AWS network](docs/phase-2-network.md),
 [domain join](docs/phase-5-domain-join.md),
 [directory structure](docs/phase-6-directory-structure.md),
 [user automation](docs/phase-7-user-automation.md), and
-[file shares](docs/phase-8-file-shares.md). The
+[file shares](docs/phase-8-file-shares.md),
+[Group Policy](docs/phase-9-group-policy.md), and
+[troubleshooting and operational runbooks](docs/phase-10-troubleshooting-runbook.md).
+The
 [Concepts Learned](docs/concepts-learned.md) page explains the main ideas in
 plain language. The reproducible roster and automation are in
 [scripts](scripts/README.md).
 
 ## Environment
 
-| Component | Name | Address or value | Status | Purpose |
-| --- | --- | --- | --- | --- |
-| AWS Region | Canada Central | `ca-central-1` | In use | Hosts all lab resources |
-| VPC | `hassanlab-vpc` | `10.20.0.0/16` | Deployed | Isolated lab network |
-| Subnet | `hassanlab-public-subnet` | `10.20.1.0/24` | Deployed | Initial EC2 subnet |
-| Internet gateway | `hassanlab-igw` | — | Attached | Connects the VPC to the internet |
-| Route table | `hassanlab-public-rt` | `0.0.0.0/0` via IGW | Active | Routes subnet internet traffic |
-| Security group | `hassanlab-windows-sg` | RDP from one `/32` | Active | Controls administrative and internal access |
-| Domain controller | `DC01` | `10.20.1.10` | Deployed | AD DS and DNS |
-| File server | `FILE01` | `10.20.1.20` | Active | Domain member and SMB file server |
-| AD DNS domain | — | `corp.hassanlab.test` | Active | Private lab namespace |
+| Component         | Name                       | Address or value       | Status   | Purpose                                     |
+| ----------------- | -------------------------- | ---------------------- | -------- | ------------------------------------------- |
+| AWS Region        | Canada Central             | `ca-central-1`         | In use   | Hosts all lab resources                     |
+| VPC               | `hassanlab-vpc`            | `10.20.0.0/16`         | Deployed | Isolated lab network                        |
+| Subnet            | `hassanlab-public-subnet`  | `10.20.1.0/24`         | Deployed | Initial EC2 subnet                          |
+| Internet gateway  | `hassanlab-igw`            | —                      | Attached | Connects the VPC to the internet            |
+| Route table       | `hassanlab-public-rt`      | `0.0.0.0/0` via IGW    | Active   | Routes subnet internet traffic              |
+| Security group    | `hassanlab-windows-sg`     | RDP from one `/32`     | Active   | Controls administrative and internal access |
+| Domain controller | `DC01`                     | `10.20.1.10`           | Deployed | AD DS and DNS                               |
+| File server       | `FILE01`                   | `10.20.1.20`           | Active   | Domain member and SMB file server           |
+| AD DNS domain     | —                          | `corp.hassanlab.test`  | Active   | Private lab namespace                       |
 
 The Status column distinguishes deployed, verified resources from components
 that remain part of the design plan.
@@ -82,8 +86,8 @@ that remain part of the design plan.
 - [X] Phase 6: Create departmental OUs, groups, and test users.
 - [X] Phase 7: Automate bulk user creation with PowerShell and CSV input.
 - [X] Phase 8: Configure departmental SMB shares and NTFS permissions.
-- [ ] Phase 9: Configure and verify Group Policy.
-- [ ] Phase 10: Simulate and resolve three support tickets.
+- [X] Phase 9: Configure and verify Group Policy.
+- [X] Phase 10: Document real incidents and operational support runbooks.
 - [ ] Phase 11: Finalize screenshots, lessons learned, and interview notes.
 
 ## Security and cost guardrails
@@ -102,20 +106,23 @@ that remain part of the design plan.
 
 ## Verified results
 
-| Check | Result |
-| --- | --- |
-| Windows servers | Two Windows Server 2022 instances passed AWS health checks |
-| Domain | `corp.hassanlab.test` active on `DC01` |
-| Member server | `FILE01` joined with a valid secure channel |
-| Directory structure | Four department OUs and four Global Security groups |
-| User roster | 20 synthetic users; five per department |
-| Automation | 18 Created / 2 Skipped, then 20 Skipped on rerun |
-| File services | Five SMB shares with group-based share and NTFS permissions |
-| Access testing | Finance isolation/Public access and IT access to all shares verified |
+| Check               | Result                                                                        |
+| ------------------- | ----------------------------------------------------------------------------- |
+| Windows servers     | Two Windows Server 2022 instances passed AWS health checks                    |
+| Domain              | `corp.hassanlab.test` active on `DC01`                                        |
+| Member server       | `FILE01` joined with a valid secure channel                                    |
+| Directory structure | Four department OUs and four Global Security groups                           |
+| User roster         | 20 synthetic users; five per department                                       |
+| Automation          | 18 Created / 2 Skipped, then 20 Skipped on rerun                              |
+| File services       | Five SMB shares with group-based share and NTFS permissions                   |
+| Access testing      | Finance isolation/Public access and IT access to all shares verified          |
+| Group Policy        | Account, screen-lock, banner, and group-targeted drive policies verified      |
+| Mapped drives       | IT user received only `I:` and `P:`; temporary FILE01 RDP access was removed |
+| Troubleshooting     | Three real build incidents and three clearly labeled operational runbooks     |
 
 ## Evidence and documentation standard
 
-Each completed phase will include:
+Each completed phase includes:
 
 1. A short explanation of the concept and the implementation decision.
 2. Sanitized screenshots or command verification that does not expose
